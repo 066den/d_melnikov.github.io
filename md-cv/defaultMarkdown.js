@@ -1,6 +1,6 @@
 const defaultMarkdown = `# Denis Melnikov
 
-## Senior Frontend Developer | React, Next.js, TypeScript
+## Middle Frontend Developer | React, Next.js, TypeScript
 
 Odesa, Ukraine | [+380 95 221 80 50](tel:+380952218050) | [mlnkv79@gmail.com](mailto:mlnkv79@gmail.com) | [LinkedIn](https://linkedin.com/in/denys-melnykov-639196b6) | [GitHub](https://github.com/d-melnikov) | [Portfolio](https://d-melnikov.github.io)
 
@@ -8,7 +8,7 @@ Odesa, Ukraine | [+380 95 221 80 50](tel:+380952218050) | [mlnkv79@gmail.com](ma
 
 ## Professional Summary
 
-Senior Frontend Developer with **8+ years of professional web development experience**, specializing in **React, Next.js, and TypeScript**. Builds production web applications from responsive user interfaces through API integration, server-state management, authentication, and real-time features. Combines frontend architecture expertise with hands-on experience in Node.js, Prisma, PostgreSQL, and AI API integrations.
+Middle Frontend Developer with **8+ years of professional web development experience**, specializing in **React, Next.js, and TypeScript**. Builds production web applications from responsive user interfaces through API integration, server-state management, authentication, and real-time features. Combines frontend architecture expertise with hands-on experience in Node.js, Prisma, PostgreSQL, and AI API integrations.
 
 ---
 
