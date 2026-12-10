@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Denis Melnikov — Middle Frontend Developer CV</title>
+		<title>Denis Melnikov — CV Editor</title>
 		<!-- Fonts -->
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -40,7 +40,8 @@
 
 			/* Header */
 			header {
-				height: var(--header-height);
+				min-height: var(--header-height);
+				flex-shrink: 0;
 				background: #fff;
 				border-bottom: 1px solid #ddd;
 				display: flex;
@@ -53,6 +54,8 @@
 
 			.controls {
 				display: flex;
+				flex-wrap: wrap;
+				padding: 6px 0;
 				gap: 8px;
 				align-items: center;
 			}
@@ -89,6 +92,7 @@
 			main {
 				display: flex;
 				flex: 1;
+				min-height: 0;
 				height: calc(100vh - var(--header-height));
 			}
 
@@ -357,16 +361,22 @@
 	</head>
 	<body class="mode-modern">
 		<header>
-			<h1></h1>
 			<div class="controls">
-				<select id="themeSelector">
+				<label for="versionSelector">CV version</label>
+				<select id="versionSelector">
+					<option value="product-engineer">Product Engineer</option>
+					<option value="senior-frontend-developer">Senior Frontend Developer</option>
+				</select>
+				<span id="versionStatus" role="status" aria-live="polite"></span>
+				<button id="retryButton" type="button" hidden>Retry loading</button>
+				<select id="themeSelector" aria-label="Preview theme">
 					<option value="theme-modern">Modern</option>
 					<option value="theme-classic">Classic</option>
 					<option value="theme-dark">Dark</option>
 					<option value="theme-minimal">Minimal</option>
 					<option value="theme-creative">Creative</option>
 				</select>
-				<button class="print-btn" onclick="window.print()">
+				<button id="printButton" class="print-btn" onclick="window.print()" disabled>
 					<svg
 						width="16"
 						height="16"
@@ -389,6 +399,8 @@
 			<div class="editor-pane">
 				<textarea
 					id="editor"
+					aria-label="CV Markdown"
+					disabled
 					placeholder="Type your Markdown here..."
 				></textarea>
 			</div>
@@ -397,17 +409,51 @@
 			</div>
 		</main>
 
-		<script src="defaultMarkdown.js"></script>
 		<script>
 			const editor = document.getElementById('editor')
 			const preview = document.getElementById('preview')
 			const themeSelector = document.getElementById('themeSelector')
 			const previewContainer = document.getElementById('previewContainer')
 			const body = document.body
+			const versionSelector = document.getElementById('versionSelector')
+			const versionStatus = document.getElementById('versionStatus')
+			const retryButton = document.getElementById('retryButton')
+			const printButton = document.getElementById('printButton')
+			const drafts = new Map()
+			let activeVersion = null
+			let pendingVersion = versionSelector.value
 
-			// Set initial value if empty
-			if (!editor.value.trim() && typeof defaultMarkdown !== 'undefined') {
-				editor.value = defaultMarkdown
+			async function selectVersion(version) {
+				if (activeVersion !== null) drafts.set(activeVersion, editor.value)
+				pendingVersion = version
+				versionSelector.disabled = true
+				editor.disabled = true
+				printButton.disabled = true
+				retryButton.hidden = true
+				versionStatus.textContent = 'Loading CV…'
+				try {
+					if (!drafts.has(version)) {
+						const response = await fetch(version + '.md')
+						if (!response.ok) throw new Error('Unable to load CV')
+						drafts.set(version, await response.text())
+					}
+					editor.value = drafts.get(version)
+					activeVersion = version
+					versionSelector.value = version
+					document.title = 'Denis Melnikov — ' + versionSelector.selectedOptions[0].textContent + ' CV'
+					render()
+					editor.scrollTop = 0
+					previewContainer.scrollTop = 0
+					versionStatus.textContent = ''
+				} catch {
+					versionStatus.textContent = 'Could not load CV. Please retry.'
+					retryButton.hidden = false
+					if (activeVersion !== null) versionSelector.value = activeVersion
+				} finally {
+					versionSelector.disabled = false
+					editor.disabled = activeVersion === null
+					printButton.disabled = activeVersion === null
+				}
 			}
 
 			// Render function
@@ -418,6 +464,8 @@
 
 			// Event Listeners
 			editor.addEventListener('input', render)
+			versionSelector.addEventListener('change', () => selectVersion(versionSelector.value))
+			retryButton.addEventListener('click', () => selectVersion(pendingVersion))
 
 			themeSelector.addEventListener('change', e => {
 				const theme = e.target.value
@@ -441,7 +489,7 @@
 
 			// Initialize
 			previewContainer.classList.add('theme-modern')
-			render()
+			selectVersion(versionSelector.value)
 		</script>
 	</body>
 </html>
